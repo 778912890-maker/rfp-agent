@@ -1,0 +1,21 @@
+{
+  "id": "622d9084",
+  "project_name": "智慧城市大数据平台",
+  "client": "某市政府",
+  "contract_amount": 500,
+  "start_date": "2023-01-01",
+  "end_date": "2023-12-31",
+  "tech_stack": [
+    "Hadoop",
+    "Spark",
+    "Python"
+  ],
+  "description": "建设城市级大数据平台，实现数据采集、存储、分析、可视化",
+  "highlights": [
+    "支持PB级数据处理",
+    "实时分析延迟<1秒"
+  ],
+  "team_size": 0,
+  "industry": "政府",
+  "created_at": "2026-03-15T13:40:40.888723"
+}

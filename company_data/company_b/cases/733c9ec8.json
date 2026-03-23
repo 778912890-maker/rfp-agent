@@ -1,0 +1,21 @@
+{
+  "id": "733c9ec8",
+  "project_name": "电商平台系统",
+  "client": "某电商公司",
+  "contract_amount": 200,
+  "start_date": "2023-03-01",
+  "end_date": "2023-09-30",
+  "tech_stack": [
+    "Java",
+    "Spring Cloud",
+    "MySQL"
+  ],
+  "description": "建设高并发电商平台系统",
+  "highlights": [
+    "支持10万QPS",
+    "分布式架构"
+  ],
+  "team_size": 0,
+  "industry": "电商",
+  "created_at": "2026-03-15T13:41:00.195990"
+}

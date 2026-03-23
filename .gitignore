@@ -1,33 +1,7 @@
 # Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
-.Python
-.venv/
-venv/
-ENV/
-
-# Vector DB (regenerable)
-chroma_db/
-
-# Cache & Logs
-cache/
-logs/
-*.log
-
-# User data (sensitive)
-uploads/
-drafts/
-company_data/
-
-# Secrets
-.env
-*.key
-
-# Test files
-test_*.xlsx
-test_*.py
+*.pyo
 
 # IDE
 .idea/
