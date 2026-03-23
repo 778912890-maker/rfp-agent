@@ -1,0 +1,13 @@
+# RFP Agent - 知识库模块依赖
+
+# PDF解析
+pymupdf>=1.23.0
+
+# 向量数据库
+chromadb>=0.4.0
+
+# Embedding模型（本地）
+sentence-transformers>=2.2.0
+
+# 工具库
+python-dotenv>=1.0.0

@@ -1,0 +1,260 @@
+# scoring/rules.yaml
+# RFP评分规则配置
+# 修改此文件后自动热加载，无需重启服务
+
+version: "1.0"
+
+# 评分类型权重
+category_weights:
+  technical: 0.5      # 技术方案 50%
+  commercial: 0.3     # 商务报价 30%
+  qualification: 0.2  # 资质业绩 20%
+
+# 扣分规则库
+deduction_rules:
+  # === 废标级风险 ===
+  - id: price_above_budget
+    name: 超预算报价
+    severity: critical
+    condition: "报价 > 预算上限"
+    deduction: null    # null = 废标
+    action: "调整报价至预算范围内"
+    enabled: true
+
+  - id: missing_mandatory_cert
+    name: 缺少强制资质证书
+    severity: critical
+    patterns:
+      - "未提供.*资质证书"
+      - "缺少.*强制.*证书"
+      - "营业执照.*未提供"
+    deduction: null
+    action: "补充招标文件要求的强制资质证书"
+    enabled: true
+
+  - id: late_submission
+    name: 投标文件逾期
+    severity: critical
+    patterns:
+      - "逾期.*提交"
+      - "超过.*截止时间"
+    deduction: null
+    action: "确保在投标截止时间前提交"
+    enabled: true
+
+  # === 高风险 ===
+  - id: incomplete_technical
+    name: 技术方案不完整
+    severity: high
+    patterns:
+      - "技术方案.*缺少"
+      - "未提供.*技术.*方案"
+      - "功能.*未说明"
+    deduction: 5
+    action: "补充完整的技术方案，包括架构、功能、实施计划"
+    enabled: true
+
+  - id: missing_case_proof
+    name: 案例证明材料缺失
+    severity: high
+    patterns:
+      - "案例.*缺少.*合同"
+      - "未提供.*验收.*证明"
+      - "业绩证明.*不全"
+    deduction: 5
+    action: "补充合同首页和验收证明扫描件"
+    enabled: true
+
+  - id: price_inconsistency
+    name: 报价不一致
+    severity: high
+    patterns:
+      - "报价.*不一致"
+      - "价格.*前后.*不符"
+    deduction: 3
+    action: "核对并统一各处报价数据"
+    enabled: true
+
+  # === 中风险 ===
+  - id: incomplete_team
+    name: 团队配置不完整
+    severity: medium
+    patterns:
+      - "未提供.*团队"
+      - "缺少.*人员配置"
+      - "项目负责人.*未明确"
+    deduction: 2
+    action: "补充项目团队介绍和人员简历"
+    enabled: true
+
+  - id: missing_service_plan
+    name: 服务方案缺失
+    severity: medium
+    patterns:
+      - "服务方案.*未提供"
+      - "售后.*缺少"
+      - "培训.*未说明"
+    deduction: 2
+    action: "补充售后服务和培训方案"
+    enabled: true
+
+  - id: vague_timeline
+    name: 实施计划不明确
+    severity: medium
+    patterns:
+      - "实施.*时间.*不明确"
+      - "进度.*未说明"
+      - "交付.*缺少.*计划"
+    deduction: 2
+    action: "补充详细的项目实施时间表"
+    enabled: true
+
+  # === 低风险 ===
+  - id: format_issue
+    name: 格式问题
+    severity: low
+    patterns:
+      - "格式.*不符合"
+      - "排版.*问题"
+    deduction: 1
+    action: "按照招标文件要求调整格式"
+    enabled: true
+
+  - id: missing_seal
+    name: 签章问题
+    severity: low
+    patterns:
+      - "缺少.*签章"
+      - "未盖章"
+    deduction: 1
+    action: "确保所有需要盖章的文件已盖章"
+    enabled: true
+
+# 评分规则
+scoring_rules:
+  # === 技术方案评分 ===
+  - id: tech_completeness
+    name: 技术方案完整性
+    type: checklist
+    max_score: 20
+    criteria:
+      - item: 系统架构图
+        weight: 0.2
+        required: true
+        keywords: ["架构图", "系统架构", "拓扑图"]
+      - item: 功能模块说明
+        weight: 0.25
+        required: true
+        keywords: ["功能模块", "功能说明", "功能描述"]
+      - item: 技术选型依据
+        weight: 0.2
+        keywords: ["技术选型", "技术方案", "技术路线"]
+      - item: 实施方案
+        weight: 0.2
+        required: true
+        keywords: ["实施方案", "实施计划", "部署方案"]
+      - item: 安全方案
+        weight: 0.15
+        keywords: ["安全", "信息安全", "网络安全"]
+    fallback: llm
+    enabled: true
+
+  - id: tech_innovation
+    name: 技术创新性
+    type: llm
+    max_score: 10
+    fallback: llm
+    enabled: true
+
+  - id: tech_feasibility
+    name: 技术可行性
+    type: llm
+    max_score: 15
+    fallback: llm
+    enabled: true
+
+  # === 报价评分 ===
+  - id: price_competitiveness
+    name: 报价竞争力
+    type: formula
+    max_score: 30
+    formula: "max(0, (1 - (报价 - 最低价) / 最低价 * 0.5) * 满分)"
+    fallback: llm
+    enabled: true
+
+  - id: price_reasonableness
+    name: 报价合理性
+    type: checklist
+    max_score: 10
+    criteria:
+      - item: 报价明细表
+        weight: 0.4
+        required: true
+        keywords: ["报价明细", "费用明细", "报价清单"]
+      - item: 成本分析
+        weight: 0.3
+        keywords: ["成本分析", "费用构成", "报价说明"]
+      - item: 性价比说明
+        weight: 0.3
+        keywords: ["性价比", "投资回报", "成本效益"]
+    fallback: llm
+    enabled: true
+
+  # === 资质评分 ===
+  - id: qualification_completeness
+    name: 资质完整性
+    type: checklist
+    max_score: 15
+    criteria:
+      - item: 企业资质证书
+        weight: 0.3
+        required: true
+        keywords: ["资质证书", "ISO", "CMMI"]
+      - item: 团队资质
+        weight: 0.25
+        keywords: ["团队资质", "人员证书", "项目经理"]
+      - item: 业绩案例
+        weight: 0.3
+        required: true
+        keywords: ["业绩", "案例", "项目经验"]
+      - item: 财务状况
+        weight: 0.15
+        keywords: ["财务", "审计报告", "资信"]
+    fallback: llm
+    enabled: true
+
+  - id: case_relevance
+    name: 案例相关性
+    type: llm
+    max_score: 10
+    fallback: llm
+    enabled: true
+
+  # === 服务评分 ===
+  - id: service_plan
+    name: 服务方案
+    type: checklist
+    max_score: 10
+    criteria:
+      - item: 售后服务承诺
+        weight: 0.35
+        required: true
+        keywords: ["售后", "服务承诺", "维保"]
+      - item: 培训计划
+        weight: 0.25
+        keywords: ["培训", "培训计划", "技术培训"]
+      - item: 响应时间
+        weight: 0.25
+        keywords: ["响应", "响应时间", "到场时间"]
+      - item: 应急预案
+        weight: 0.15
+        keywords: ["应急", "应急预案", "故障处理"]
+    fallback: llm
+    enabled: true
+
+  - id: project_management
+    name: 项目管理能力
+    type: llm
+    max_score: 10
+    fallback: llm
+    enabled: true

@@ -1,0 +1,18 @@
+{
+  "task_id": "18991b75",
+  "task_type": "parse_pdf",
+  "status": "completed",
+  "progress": 100,
+  "result": {
+    "status": "ok"
+  },
+  "error": null,
+  "created_at": "2026-03-16T10:53:14.257535",
+  "started_at": "2026-03-16T10:53:14.261961",
+  "completed_at": "2026-03-16T10:53:14.264768",
+  "metadata": {
+    "params": {
+      "file_path": "./sample_data/tenders/guangdong_tender_2024.pdf"
+    }
+  }
+}
